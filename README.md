@@ -115,6 +115,18 @@ By default it does not call OpenAI. It creates a local checklist and prints the 
 npm run pr-summary -- --from-file examples/pr-context.txt
 ```
 
+To start from a GitHub pull request URL:
+
+```bash
+npm run pr-summary -- --url https://github.com/OWNER/REPO/pull/123
+```
+
+The URL workflow validates GitHub pull request URLs and keeps the tool local-first. If GitHub API access is unavailable, collect the PR title, description, changed files, and review context into a text file, then use:
+
+```bash
+npm run pr-summary -- --from-file examples/pr-context.txt
+```
+
 To inspect the prompt before sending anything:
 
 ```bash
