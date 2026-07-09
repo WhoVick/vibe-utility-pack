@@ -28,6 +28,33 @@ function fileInput() {
   return readFileSync(path, "utf8");
 }
 
+function prUrlInput() {
+  const url = readFlag(args, "--url");
+  if (!url) return "";
+
+  const match = url.match(/^https:\/\/github\.com\/([^/]+)\/([^/]+)\/pull\/(\d+)\/?$/);
+
+  if (!match) {
+    console.error("Invalid GitHub PR URL.");
+    console.error("Expected format: https://github.com/OWNER/REPO/pull/123");
+    process.exit(1);
+  }
+
+  const [, owner, repo, pullNumber] = match;
+
+  return `GitHub PR URL: ${url}
+
+Repository: ${owner}/${repo}
+Pull Request: #${pullNumber}
+
+This command received a GitHub PR URL, but automatic GitHub API collection is not available yet.
+
+To generate a complete PR summary, collect the PR title, description, changed files, and relevant review context, save it to a file, then run:
+
+vibe-pr-summary --from-file examples/pr-context.txt
+`;
+}
+
 function help() {
   return `Vibe PR Summary
 
@@ -36,6 +63,7 @@ Usage:
   type pr-context.txt | vibe-pr-summary
   vibe-pr-summary --from-file pr.txt --show-prompt
   vibe-pr-summary --from-file pr.txt --send-to-openai
+  vibe-pr-summary --url https://github.com/OWNER/REPO/pull/123
 
 Options:
   --from-file <path>   Read PR context from a file
@@ -44,6 +72,7 @@ Options:
   --model <id>         Override OPENAI_MODEL
   --privacy            Print privacy notice
   --help               Print this help
+  --url <url>          Read PR context from a GitHub pull request URL
 `;
 }
 
@@ -59,10 +88,10 @@ if (hasFlag(args, "--privacy")) {
   process.exit(0);
 }
 
-const input = fileInput() || stdinText();
+const input = fileInput() || prUrlInput() || stdinText();
 if (!input.trim()) {
   console.log(help());
-  console.log("No PR context found. Provide --from-file or pipe text into the command.");
+  console.log("No PR context found. Provide --from-file, --url, or pipe text into the command.");
   process.exit(1);
 }
 
